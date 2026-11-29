@@ -35,5 +35,11 @@ public class PlanoDiario extends Plano {
         return data.equals(dataValidade);
     }
 
+    /** Plano diário só dá acesso na data de validade. */
+    @Override
+    public boolean permiteAcessoEm(LocalDate data) {
+        return estaValidoEm(data);
+    }
+
     public LocalDate getDataValidade() { return dataValidade; }
 }

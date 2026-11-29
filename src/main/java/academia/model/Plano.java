@@ -28,6 +28,11 @@ public abstract class Plano {
 
     public abstract double calcularMultaCancelamento(LocalDate dataInicio, LocalDate dataCancelamento);
 
+    /** Por padrão o plano libera o acesso em qualquer data; planos com validade sobrescrevem. */
+    public boolean permiteAcessoEm(LocalDate data) {
+        return true;
+    }
+
     public int getId() { return id; }
     public String getNome() { return nome; }
     public double getValorBase() { return valorBase; }

@@ -19,10 +19,15 @@ public abstract class Aula {
     private final List<Reserva> reservas = new ArrayList<>();
 
     protected Aula(int id, Modalidade modalidade, Instrutor instrutor, LocalDateTime dataHora) {
+        this(id, modalidade, instrutor, dataHora, true);
+    }
+
+    protected Aula(int id, Modalidade modalidade, Instrutor instrutor,
+                   LocalDateTime dataHora, boolean validarDataFutura) {
         if (modalidade == null || instrutor == null || dataHora == null) {
             throw new ValidacaoException("Modalidade, instrutor e data/hora são obrigatórios.");
         }
-        if (dataHora.isBefore(LocalDateTime.now())) {
+        if (validarDataFutura && dataHora.isBefore(LocalDateTime.now())) {
             throw new ValidacaoException("Não é possível criar aula no passado.");
         }
         // Regra de negócio: instrutor não pode ter duas aulas no mesmo horário.

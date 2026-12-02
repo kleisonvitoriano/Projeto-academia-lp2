@@ -27,6 +27,17 @@ public class Reserva {
         this.status = statusInicial;
     }
 
+    Reserva(int id, Aluno aluno, Aula aula, LocalDateTime dataReserva, StatusReserva status) {
+        this.id = id;
+        if (id >= proximoId) {
+            proximoId = id + 1;
+        }
+        this.aluno = aluno;
+        this.aula = aula;
+        this.dataReserva = dataReserva;
+        this.status = status;
+    }
+
     boolean estaAtiva() {
         return status == StatusReserva.CONFIRMADA || status == StatusReserva.LISTA_ESPERA;
     }

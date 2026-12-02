@@ -42,6 +42,12 @@ public class Instrutor extends Pessoa {
     }
 
     public String getCref() { return cref; }
+    public void setCref(String cref) {
+        if (cref == null || cref.isBlank()) {
+            throw new ValidacaoException("CREF é obrigatório para instrutor.");
+        }
+        this.cref = cref.trim();
+    }
     public String getEspecialidade() { return especialidade; }
     public void setEspecialidade(String especialidade) { this.especialidade = especialidade; }
     public List<LocalDateTime> getAgenda() { return Collections.unmodifiableList(agenda); }

@@ -25,6 +25,36 @@ public class Aluno extends Pessoa {
         this.nomeResponsavel = nomeResponsavel;
     }
 
+    /** Restaura um aluno salvo em arquivo preservando faltas e bloqueio. */
+    public static Aluno restaurar(int id, String nome, String cpf, LocalDate dataNascimento,
+                                  String objetivo, String nomeResponsavel,
+                                  int faltasConsecutivas, LocalDate bloqueadoAte) {
+        Aluno aluno = new Aluno(id, nome, cpf, dataNascimento, objetivo, nomeResponsavel);
+        aluno.faltasConsecutivas = Math.max(0, faltasConsecutivas);
+        aluno.bloqueadoAte = bloqueadoAte;
+        return aluno;
+    }
+
+    @Override
+    public void setDataNascimento(LocalDate dataNascimento) {
+        LocalDate anterior = getDataNascimento();
+        super.setDataNascimento(dataNascimento);
+        if (anterior != null && ehMenorDeIdade()
+                && (nomeResponsavel == null || nomeResponsavel.isBlank())) {
+            super.setDataNascimento(anterior);
+            throw new ResponsavelObrigatorioException(
+                    "Aluno menor de idade precisa de um responsável cadastrado.");
+        }
+    }
+
+    public void setNomeResponsavel(String nomeResponsavel) {
+        if (ehMenorDeIdade() && (nomeResponsavel == null || nomeResponsavel.isBlank())) {
+            throw new ResponsavelObrigatorioException(
+                    "Aluno menor de idade não pode ficar sem responsável cadastrado.");
+        }
+        this.nomeResponsavel = nomeResponsavel;
+    }
+
     /** Regra de negócio: 3 faltas consecutivas bloqueiam novas reservas por 7 dias. */
     public void registrarFalta() {
         faltasConsecutivas++;

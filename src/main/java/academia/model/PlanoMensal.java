@@ -3,6 +3,7 @@ package academia.model;
 import academia.exception.ValidacaoException;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
 
 public class PlanoMensal extends Plano {
     private int diaVencimento;
@@ -28,6 +29,12 @@ public class PlanoMensal extends Plano {
     @Override
     public double calcularMultaCancelamento(LocalDate dataInicio, LocalDate dataCancelamento) {
         return 0.0; // plano mensal cancela sem multa
+    }
+
+    /** Plano mensal vence sempre no diaVencimento definido no plano. */
+    @Override
+    public LocalDate calcularDataVencimento(YearMonth mes, LocalDate dataInicio) {
+        return mes.atDay(diaVencimento);
     }
 
     public int getDiaVencimento() { return diaVencimento; }

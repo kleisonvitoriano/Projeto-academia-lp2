@@ -20,6 +20,26 @@ public class AulaPersonal extends Aula {
         this.duracaoMinutos = duracaoMinutos;
     }
 
+    private AulaPersonal(int id, Modalidade modalidade, Instrutor instrutor,
+                         LocalDateTime dataHora, int duracaoMinutos, boolean validarDataFutura) {
+        super(id, modalidade, instrutor, dataHora, validarDataFutura);
+        if (duracaoMinutos <= 0) {
+            throw new ValidacaoException("Duração deve ser maior que zero.");
+        }
+        this.duracaoMinutos = duracaoMinutos;
+    }
+
+    public static AulaPersonal restaurar(int id, Modalidade modalidade, Instrutor instrutor,
+                                         LocalDateTime dataHora, int duracaoMinutos) {
+        return new AulaPersonal(id, modalidade, instrutor, dataHora, duracaoMinutos, false);
+    }
+
+    public Reserva restaurarReserva(int id, Aluno aluno, LocalDateTime dataReserva, StatusReserva status) {
+        Reserva r = new Reserva(id, aluno, this, dataReserva, status);
+        registrar(r);
+        return r;
+    }
+
     public boolean estaDisponivel() {
         return reservasAtivas().isEmpty();
     }

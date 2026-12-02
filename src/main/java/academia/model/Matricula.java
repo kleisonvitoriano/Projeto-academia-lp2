@@ -41,6 +41,29 @@ public class Matricula {
         this.situacao = SituacaoMatricula.ATIVA;
     }
 
+    /** Restaura uma matrícula a partir da persistência em arquivo. */
+    public static Matricula restaurar(int id, Aluno aluno, Plano plano, LocalDate dataInicio,
+                                      LocalDate dataUltimoTrancamento, SituacaoMatricula situacao) {
+        Matricula m = new Matricula(id, aluno, plano, dataInicio);
+        m.dataUltimoTrancamento = dataUltimoTrancamento;
+        m.situacao = situacao;
+        return m;
+    }
+
+    public Pagamento restaurarPagamento(int id, YearMonth mesReferencia, double valor,
+                                        LocalDate dataVencimento, LocalDate dataPagamento,
+                                        double jurosCobrados) {
+        Pagamento p = Pagamento.restaurar(id, this, mesReferencia, valor, dataVencimento, dataPagamento, jurosCobrados);
+        pagamentos.add(p);
+        return p;
+    }
+
+    public CheckIn restaurarCheckIn(int id, LocalDateTime dataHora) {
+        CheckIn c = CheckIn.restaurar(id, this, dataHora);
+        checkIns.add(c);
+        return c;
+    }
+
     // ---------- transições de estado ----------
 
     /** Regra de negócio: no máximo 1 trancamento a cada 12 meses. */
@@ -96,8 +119,8 @@ public class Matricula {
         if (buscarPagamento(mes) != null) {
             throw new PagamentoDuplicadoException("Já existe mensalidade para " + mes + ".");
         }
-        int diaVencimento = Math.min(28, dataInicio.getDayOfMonth());
-        Pagamento pagamento = new Pagamento(this, mes, plano.calcularMensalidade(), mes.atDay(diaVencimento));
+        LocalDate dataVencimento = plano.calcularDataVencimento(mes, dataInicio);
+        Pagamento pagamento = new Pagamento(this, mes, plano.calcularMensalidade(), dataVencimento);
         pagamentos.add(pagamento);
         return pagamento;
     }

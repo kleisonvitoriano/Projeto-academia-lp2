@@ -3,6 +3,7 @@ package academia.model;
 import academia.exception.ValidacaoException;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
 
 /** Classe-mãe dos planos. Cada tipo de plano implementa suas próprias regras (polimorfismo). */
 public abstract class Plano {
@@ -31,6 +32,12 @@ public abstract class Plano {
     /** Por padrão o plano libera o acesso em qualquer data; planos com validade sobrescrevem. */
     public boolean permiteAcessoEm(LocalDate data) {
         return true;
+    }
+
+    /** Calcula a data de vencimento da cobrança do mês. Subclasses podem definir regra própria. */
+    public LocalDate calcularDataVencimento(YearMonth mes, LocalDate dataInicio) {
+        int dia = Math.min(28, dataInicio.getDayOfMonth());
+        return mes.atDay(dia);
     }
 
     public int getId() { return id; }

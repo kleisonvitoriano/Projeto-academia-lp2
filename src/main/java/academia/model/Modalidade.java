@@ -18,6 +18,12 @@ public class Modalidade {
 
     public int getId() { return id; }
     public String getNome() { return nome; }
+    public void setNome(String nome) {
+        if (nome == null || nome.isBlank()) {
+            throw new ValidacaoException("Nome da modalidade é obrigatório.");
+        }
+        this.nome = nome.trim();
+    }
     public String getDescricao() { return descricao; }
     public void setDescricao(String descricao) { this.descricao = descricao; }
 }

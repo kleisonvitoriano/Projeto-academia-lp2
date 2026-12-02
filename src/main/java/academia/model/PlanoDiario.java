@@ -3,6 +3,7 @@ package academia.model;
 import academia.exception.ValidacaoException;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
 
 public class PlanoDiario extends Plano {
     private LocalDate dataValidade;
@@ -39,6 +40,12 @@ public class PlanoDiario extends Plano {
     @Override
     public boolean permiteAcessoEm(LocalDate data) {
         return estaValidoEm(data);
+    }
+
+    /** Plano diário vence na própria data de validade da diária. */
+    @Override
+    public LocalDate calcularDataVencimento(YearMonth mes, LocalDate dataInicio) {
+        return dataValidade;
     }
 
     public LocalDate getDataValidade() { return dataValidade; }

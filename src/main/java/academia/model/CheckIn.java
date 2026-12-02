@@ -16,6 +16,19 @@ public class CheckIn {
         this.dataHora = dataHora;
     }
 
+    private CheckIn(int id, Matricula matricula, LocalDateTime dataHora) {
+        this.id = id;
+        if (id >= proximoId) {
+            proximoId = id + 1;
+        }
+        this.matricula = matricula;
+        this.dataHora = dataHora;
+    }
+
+    static CheckIn restaurar(int id, Matricula matricula, LocalDateTime dataHora) {
+        return new CheckIn(id, matricula, dataHora);
+    }
+
     public int getId() { return id; }
     public Matricula getMatricula() { return matricula; }
     public LocalDateTime getDataHora() { return dataHora; }

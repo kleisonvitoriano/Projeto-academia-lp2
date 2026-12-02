@@ -23,6 +23,30 @@ public class AulaColetiva extends Aula {
         this.capacidadeMaxima = capacidadeMaxima;
     }
 
+    private AulaColetiva(int id, Modalidade modalidade, Instrutor instrutor,
+                         LocalDateTime dataHora, int capacidadeMaxima, int versao) {
+        super(id, modalidade, instrutor, dataHora, false);
+        if (capacidadeMaxima <= 0) {
+            throw new ValidacaoException("Capacidade máxima deve ser maior que zero.");
+        }
+        this.capacidadeMaxima = capacidadeMaxima;
+        this.versao = versao;
+    }
+
+    public static AulaColetiva restaurar(int id, Modalidade modalidade, Instrutor instrutor,
+                                         LocalDateTime dataHora, int capacidadeMaxima, int versao) {
+        return new AulaColetiva(id, modalidade, instrutor, dataHora, capacidadeMaxima, versao);
+    }
+
+    public Reserva restaurarReserva(int id, Aluno aluno, LocalDateTime dataReserva, StatusReserva status) {
+        Reserva r = new Reserva(id, aluno, this, dataReserva, status);
+        registrar(r);
+        if (status == StatusReserva.LISTA_ESPERA) {
+            listaEspera.addLast(r);
+        }
+        return r;
+    }
+
     public int vagasDisponiveis() {
         long confirmadas = reservasAtivas().stream()
                 .filter(r -> r.getStatus() == StatusReserva.CONFIRMADA)

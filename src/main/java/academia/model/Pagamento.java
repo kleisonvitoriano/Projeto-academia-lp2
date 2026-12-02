@@ -34,6 +34,25 @@ public class Pagamento {
         this.dataVencimento = dataVencimento;
     }
 
+    private Pagamento(int id, Matricula matricula, YearMonth mesReferencia, double valor,
+                      LocalDate dataVencimento, LocalDate dataPagamento, double jurosCobrados) {
+        this.id = id;
+        if (id >= proximoId) {
+            proximoId = id + 1;
+        }
+        this.matricula = matricula;
+        this.mesReferencia = mesReferencia;
+        this.valor = valor;
+        this.dataVencimento = dataVencimento;
+        this.dataPagamento = dataPagamento;
+        this.jurosCobrados = jurosCobrados;
+    }
+
+    static Pagamento restaurar(int id, Matricula matricula, YearMonth mesReferencia, double valor,
+                               LocalDate dataVencimento, LocalDate dataPagamento, double jurosCobrados) {
+        return new Pagamento(id, matricula, mesReferencia, valor, dataVencimento, dataPagamento, jurosCobrados);
+    }
+
     public boolean estaPago() {
         return dataPagamento != null;
     }

@@ -15,3 +15,7 @@ bin/
 # SO
 .DS_Store
 Thumbs.db
+
+# Dados gerados em execução
+data/*.txt
+data/*.tmp

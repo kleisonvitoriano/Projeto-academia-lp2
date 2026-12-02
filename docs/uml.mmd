@@ -1,0 +1,258 @@
+classDiagram
+direction TB
+
+class Pessoa {
+    <<abstract>>
+    -int id
+    -String nome
+    -String cpf
+    -LocalDate dataNascimento
+    +ehMenorDeIdade() boolean
+}
+
+class Aluno {
+    -String objetivo
+    -String nomeResponsavel
+    -int faltasConsecutivas
+    -LocalDate bloqueadoAte
+    +registrarFalta()
+    +registrarPresenca()
+    +estaBloqueado() boolean
+}
+
+class Instrutor {
+    -String cref
+    -String especialidade
+    -List~LocalDateTime~ agenda
+    +temConflito(LocalDateTime) boolean
+    +reservarHorario(LocalDateTime)
+    +liberarHorario(LocalDateTime)
+}
+
+Pessoa <|-- Aluno
+Pessoa <|-- Instrutor
+
+class Plano {
+    <<abstract>>
+    -int id
+    -String nome
+    -double valorBase
+    +calcularMensalidade()* double
+    +permiteAulaPersonal()* boolean
+    +calcularMultaCancelamento(LocalDate, LocalDate)* double
+    +permiteAcessoEm(LocalDate) boolean
+    +calcularDataVencimento(YearMonth, LocalDate) LocalDate
+}
+
+class PlanoMensal {
+    -int diaVencimento
+    +calcularMensalidade() double
+    +permiteAulaPersonal() boolean
+    +calcularMultaCancelamento(LocalDate, LocalDate) double
+    +calcularDataVencimento(YearMonth, LocalDate) LocalDate
+}
+
+class PlanoAnual {
+    -int mesesFidelidade
+    -double percentualMulta
+    +calcularMensalidade() double
+    +permiteAulaPersonal() boolean
+    +calcularMultaCancelamento(LocalDate, LocalDate) double
+}
+
+class PlanoDiario {
+    -LocalDate dataValidade
+    +calcularMensalidade() double
+    +permiteAulaPersonal() boolean
+    +calcularMultaCancelamento(LocalDate, LocalDate) double
+    +estaValidoEm(LocalDate) boolean
+    +permiteAcessoEm(LocalDate) boolean
+    +calcularDataVencimento(YearMonth, LocalDate) LocalDate
+}
+
+Plano <|-- PlanoMensal
+Plano <|-- PlanoAnual
+Plano <|-- PlanoDiario
+
+class Matricula {
+    -int id
+    -LocalDate dataInicio
+    -LocalDate dataUltimoTrancamento
+    -SituacaoMatricula situacao
+    +trancar(LocalDate)
+    +reativar()
+    +vencer()
+    +cancelar()
+    +cancelarComMulta(LocalDate) double
+    +podeFazerCheckIn() boolean
+    +gerarMensalidade(YearMonth) Pagamento
+    +registrarPagamento(YearMonth, LocalDate) Pagamento
+    +atualizarSituacaoPorInadimplencia(LocalDate)
+    +registrarCheckIn(LocalDateTime) CheckIn
+}
+
+class SituacaoMatricula {
+    <<enumeration>>
+    ATIVA
+    TRANCADA
+    VENCIDA
+    CANCELADA
+    +permiteTransicaoPara(SituacaoMatricula) boolean
+}
+
+class Pagamento {
+    -int id
+    -YearMonth mesReferencia
+    -double valor
+    -LocalDate dataVencimento
+    -LocalDate dataPagamento
+    -double jurosCobrados
+    +estaPago() boolean
+    +diasDeAtraso(LocalDate) long
+    +estaAtrasado(LocalDate) boolean
+    +calcularJuros(LocalDate) double
+    +calcularTotal(LocalDate) double
+}
+
+class CheckIn {
+    -int id
+    -LocalDateTime dataHora
+}
+
+Aluno "1" --> "0..*" Matricula : possui
+Matricula "*" --> "1" Plano : contrata
+Matricula "1" *-- "0..*" Pagamento : gera
+Matricula "1" *-- "0..*" CheckIn : registra
+Matricula ..> SituacaoMatricula
+
+class Modalidade {
+    -int id
+    -String nome
+    -String descricao
+}
+
+class Aula {
+    <<abstract>>
+    -int id
+    -LocalDateTime dataHora
+    +reservar(Aluno, Matricula)* Reserva
+    +cancelarReserva(Reserva, LocalDateTime)*
+}
+
+class AulaColetiva {
+    -int capacidadeMaxima
+    -int versao
+    +vagasDisponiveis() int
+    +reservar(Aluno, Matricula) Reserva
+    +reservar(Aluno, Matricula, int) Reserva
+    +cancelarReserva(Reserva, LocalDateTime)
+    +tamanhoListaEspera() int
+}
+
+class AulaPersonal {
+    -int duracaoMinutos
+    +estaDisponivel() boolean
+    +reservar(Aluno, Matricula) Reserva
+    +cancelarReserva(Reserva, LocalDateTime)
+}
+
+class Reserva {
+    -int id
+    -LocalDateTime dataReserva
+    -StatusReserva status
+}
+
+class StatusReserva {
+    <<enumeration>>
+    CONFIRMADA
+    LISTA_ESPERA
+    CANCELADA
+    FALTA
+}
+
+Aula <|-- AulaColetiva
+Aula <|-- AulaPersonal
+Aula "*" --> "1" Modalidade : pertence a
+Aula "*" --> "1" Instrutor : ministrada por
+Aula "1" *-- "0..*" Reserva : controla
+Aluno "1" --> "0..*" Reserva : faz
+Reserva ..> StatusReserva
+
+class AvaliacaoFisica {
+    -int id
+    -LocalDate data
+    -double peso
+    -double altura
+    -double percentualGordura
+    +estaVigente() boolean
+    +calcularIMC() double
+}
+
+class FichaTreino {
+    -int id
+    -LocalDate dataCriacao
+    -boolean ativa
+    +adicionarExercicio(Exercicio)
+    +desativar()
+    +possuiEquipamentoEmManutencao() boolean
+}
+
+class Exercicio {
+    -String nome
+    -int series
+    -int repeticoes
+}
+
+class Equipamento {
+    -int id
+    -String nome
+    -boolean emManutencao
+    +enviarParaManutencao()
+    +liberar()
+}
+
+Aluno "1" --> "0..*" AvaliacaoFisica : realiza
+Instrutor "1" --> "0..*" AvaliacaoFisica : avalia
+Aluno "1" --> "0..*" FichaTreino : possui
+Instrutor "1" --> "0..*" FichaTreino : elabora
+FichaTreino "1" *-- "1..*" Exercicio : contem
+Exercicio "*" --> "0..1" Equipamento : usa
+
+class Usuario {
+    -int id
+    -String login
+    -String senhaHash
+    -Perfil perfil
+    +autenticar(String) boolean
+    +temPermissao(Permissao) boolean
+}
+
+class Perfil {
+    <<enumeration>>
+    ADMIN
+    RECEPCIONISTA
+    INSTRUTOR
+    +temPermissao(Permissao) boolean
+}
+
+class Permissao {
+    <<enumeration>>
+    GERENCIAR_USUARIOS
+    GERENCIAR_PLANOS
+    GERENCIAR_MODALIDADES
+    GERENCIAR_EQUIPAMENTOS
+    GERENCIAR_ALUNOS
+    GERENCIAR_INSTRUTORES
+    GERENCIAR_MATRICULAS
+    GERENCIAR_PAGAMENTOS
+    REGISTRAR_CHECKIN
+    GERENCIAR_AULAS
+    GERENCIAR_RESERVAS
+    REALIZAR_AVALIACAO_FISICA
+    ELABORAR_FICHA_TREINO
+    VISUALIZAR_RELATORIOS
+}
+
+Usuario ..> Perfil
+Perfil ..> Permissao
+Usuario "0..1" --> "0..1" Instrutor : vincula

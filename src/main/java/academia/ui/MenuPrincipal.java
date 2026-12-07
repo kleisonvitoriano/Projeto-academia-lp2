@@ -526,7 +526,6 @@ public class MenuPrincipal {
             System.out.println("  4. Remover Aula");
             System.out.println("  5. Reservar Aula");
             System.out.println("  6. Cancelar Reserva");
-            System.out.println("  7. Reservar Aula Coletiva com Versão (Lock Otimista)");
             System.out.println("  0. Voltar");
             int op = console.lerInt("  Opção: ");
             try {
